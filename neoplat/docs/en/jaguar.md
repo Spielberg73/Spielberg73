@@ -315,8 +315,7 @@ Three things that were hard, all three measured:
 64, which on the 68000 is address `$100`. Putting the routine only there gives
 100%; putting it only on the level 2 autovector (`$68`) sends the machine off
 for a walk and nothing is seen. `arranque.S` was still turning the interrupt
-off with `VI = $FFFF`; now `np_video.c` turns it on when entering, and only
-when driving.
+off with `VI = $FFFF`; now `np_video.c` turns it on when entering.
 
 **The list the interrupt dumps cannot be the one the game writes**: it would
 catch it half-made, without the `STOP` at the end, and the chip would run off
@@ -335,6 +334,32 @@ no window to miss.
 
 As a bonus, the game runs faster: it no longer spends two whole vertical blanks
 waiting for nothing.
+
+### And why it ended up switched on for every view
+
+For a while the interrupt was switched on **only when driving**, which is where
+the problem had been found. That was a mistake, and it took two versions to
+see: the danger is not the road, it is **taking longer than one vertical
+blank**, and that happens to any game as soon as it gets an expensive frame.
+
+CIELO ROJO, with its four parallax layers, landed right on that edge. Whoever
+was watching the video said it before any test did: *"the picture flickers"*.
+Counting the single-colour frames the emulator puts out:
+
+| where | frames lost |
+|---|---|
+| on the title screen | 0% |
+| standing still in the level | 0% |
+| **walking** | **6.3%** |
+| walking, with the interrupt on | **0%** |
+
+That it failed only while moving, and not on a still screen, is what pointed at
+the culprit: moving makes the frame more expensive, and an expensive frame eats
+the vertical blank.
+
+`tests/test_jaguar_frames.py` counts them, and it exists because **this bug is
+invisible in a single screenshot**: fifteen out of every sixteen come out
+fine. You have to count.
 
 ## Four parallax layers
 
