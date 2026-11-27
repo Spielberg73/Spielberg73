@@ -123,14 +123,21 @@ static void np_volcar_lista(void)
         np_lista[i] = np_copia[i];
 }
 
-#if NP_VISTA_CARRETERA
 /* --- el retrazo por interrupcion ---------------------------------------
  *
- * Conduciendo, esta maquina no llega a 60: un frame de carretera tarda algo
- * mas de un retrazo. Y como el chip **gasta** la lista segun la dibuja, el
- * retrazo que pasaba mientras el juego pensaba pillaba una lista ya gastada y
- * no dibujaba nada: la pantalla se quedaba en negro uno de cada dos frames, y
- * desde fuera parecia que la carretera no se dibujaba en absoluto.
+ * El chip **gasta** la lista segun la dibuja: va restando de la altura y
+ * sumando a la direccion. Asi que un retrazo que pase mientras el juego
+ * todavia esta pensando pilla una lista ya gastada y no dibuja nada: ese
+ * frame sale **en negro**.
+ *
+ * Esto se encontro conduciendo, que es donde mas se nota -un frame de
+ * carretera tarda algo mas de un retrazo, asi que salia negro uno de cada
+ * dos-, y durante un tiempo el arreglo se dejo solo para esa vista. Era un
+ * error: el peligro no es la carretera, es **tardar mas de un retrazo**, y
+ * eso le pasa a cualquier juego cuando le toca un frame caro. CIELO ROJO, con
+ * sus cuatro capas de parallax, perdia el 6,3% de los fotogramas mientras la
+ * camara se movia -medido con el emulador, contando los frames de un solo
+ * color- y ninguno estando quieto. Se veia como un parpadeo.
  *
  * Volcar varias veces seguidas desde el bucle principal tapa unos cuantos de
  * esos retrazos (medido en el emulador: se ve el 33% con uno, el 50% juntando
@@ -199,7 +206,6 @@ static void np_encender_irq(void)
     INT1 = 0x0001;                        /* dejar pasar la de video      */
     __asm__ volatile("move.w #0x2000,%%sr" : : : "memory");
 }
-#endif
 
 /* --- arranque ----------------------------------------------------------- */
 
@@ -231,10 +237,8 @@ void np_jaguar_init(void)
     np_volcar_lista();
     OLP = (NP_DIR(np_lista) >> 16) | (NP_DIR(np_lista) << 16);  /* palabras cambiadas */
     VMODE = NP_VMODE;
-#if NP_VISTA_CARRETERA
     np_guardar_maestra();                 /* antes de encenderla, que tenga que volcar */
     np_encender_irq();
-#endif
 }
 
 /* --- escenario ---------------------------------------------------------- */
@@ -656,25 +660,14 @@ void np_video_frame(const NpWorld *w)
 #endif
 
     np_cerrar_lista();
-#if NP_VISTA_CARRETERA
     np_guardar_maestra();                 /* ya esta entera: que la vea la IRQ */
-#endif
 }
 
 /* --- sincronizacion y mando --------------------------------------------- */
 
-#if !NP_VISTA_CARRETERA
-static void np_esperar_retrazo(void)
-{
-    while ((VC & 0x7FF) >= np_vde) ;      /* salir del retrazo de ahora   */
-    while ((VC & 0x7FF) < np_vde) ;       /* y esperar al siguiente       */
-}
-#endif
-
 void np_wait_vblank(void)
 {
-#if NP_VISTA_CARRETERA
-    /* Conduciendo se espera **a la interrupcion**, no al contador de linea.
+    /* Se espera **a la interrupcion**, no al contador de linea.
      *
      * Mirando el contador no valia: entre la linea en la que interrumpe y el
      * final de la cuenta solo hay diecisiete medias lineas, y volcar la lista
@@ -687,10 +680,6 @@ void np_wait_vblank(void)
      * bucle cuando le toque. */
     np_hubo_retrazo = 0;
     while (!np_hubo_retrazo) ;
-#else
-    np_esperar_retrazo();
-    np_volcar_lista();                    /* la lista de este frame       */
-#endif
 }
 
 /* El mando de la Jaguar es una matriz: se escribe una **palabra** con la fila

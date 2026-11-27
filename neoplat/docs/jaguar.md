@@ -312,7 +312,7 @@ Tres cosas que costaron, las tres medidas:
 que en el 68000 es la dirección `$100`. Poniendo la rutina sólo ahí se ve el
 100%; poniéndola sólo en el autovector de nivel 2 (`$68`) la máquina se va a
 paseo y no se ve nada. `arranque.S` seguía apagando la interrupción con
-`VI = $FFFF`; ahora la enciende `np_video.c` al entrar, y sólo conduciendo.
+`VI = $FFFF`; ahora la enciende `np_video.c` al entrar.
 
 **La lista que vuelca la interrupción no puede ser la que escribe el juego**:
 la pillaría a medio hacer, sin el `STOP` del final, y el chip se saldría de la
@@ -331,6 +331,30 @@ ventana que perder.
 
 De propina, el juego va más deprisa: ya no gasta dos retrazos enteros
 esperando a nada.
+
+### Y por qué acabó encendida en todas las vistas
+
+Durante un tiempo la interrupción se encendía **sólo conduciendo**, que es
+donde se había encontrado el problema. Era un error, y costó dos versiones
+verlo: el peligro no es la carretera, es **tardar más de un retrazo**, y eso le
+pasa a cualquier juego en cuanto le toca un frame caro.
+
+CIELO ROJO, con sus cuatro capas de parallax, se puso justo en ese filo. Quien
+miraba el vídeo lo dijo antes que ninguna prueba: *«parpadea la imagen»*.
+Contando los frames de un solo color que salen del emulador:
+
+| dónde | frames perdidos |
+|---|---|
+| en la pantalla de título | 0% |
+| parado dentro del nivel | 0% |
+| **andando** | **6,3%** |
+| andando, con la interrupción puesta | **0%** |
+
+Que fallara sólo moviéndose y no en una pantalla fija es lo que señaló al
+culpable: moverse encarece el frame, y un frame caro se come el retrazo.
+
+Lo cuenta `tests/test_jaguar_frames.py`, que existe porque **este fallo no se
+ve en una captura suelta**: sale bien una de cada dieciséis. Hay que contar.
 
 ## Cuatro capas de parallax
 

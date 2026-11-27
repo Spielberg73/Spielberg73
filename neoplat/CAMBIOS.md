@@ -2,8 +2,43 @@
 
 Cada versión del kit, de la más nueva a la más vieja. La versión sube cada vez
 que se cambia algo que se reparte, y va en el nombre de los paquetes
-(`neoplat-kit-1.68.zip`) y en `ngplat --version`: así se sabe qué se está
+(`neoplat-kit-1.69.zip`) y en `ngplat --version`: así se sabe qué se está
 probando sin abrir nada.
+
+## 1.69
+
+**La Jaguar perdia uno de cada dieciseis fotogramas al hacer scroll, y el
+arreglo llevaba meses escrito en el propio archivo.**
+
+Lo vio quien miraba el trailer: «el trailer con cielo rojo parpadea la imagen».
+No era el montaje. Contando los fotogramas de un solo color que suelta el
+emulador: **6,3% andando, 0% parado y 0% en la pantalla de titulo**. Que
+fallara solo moviendose, y no en una pantalla fija, es lo que senyalaba al
+culpable.
+
+El Object Processor de la Jaguar **gasta** la lista de objetos segun la pinta:
+va restando de la altura de cada objeto y sumando a su direccion, asi que al
+acabar la pantalla la lista ya no sirve para la siguiente y el juego la vuelca
+otra vez cada frame. Si un frame tarda mas de un retrazo, el retrazo pasa
+**mientras el juego todavia esta pensando**: el chip recorre una lista ya
+gastada y no dibuja nada. Ese fotograma sale entero del color de fondo.
+
+Esto ya se habia encontrado conduciendo, donde pasaba uno de cada dos y se veia
+a la legua, y se arreglo entonces con una interrupcion de retrazo y una tercera
+copia de la lista -la maestra- que la rutina vuelca de una pieza. **El error
+fue dejar ese arreglo encendido solo para la vista de carretera.** El peligro
+no es la carretera: es tardar mas de un retrazo, y eso le pasa a cualquier
+juego en cuanto le toca un frame caro. CIELO ROJO, con sus cuatro capas de
+parallax desde la 1.65, se puso justo en ese filo.
+
+Ahora la interrupcion va en todas las vistas. Medido otra vez: **0% andando**.
+Y de paso se va codigo en vez de anyadirse: el `np_esperar_retrazo` que miraba
+el contador de linea sobraba, y con el los dos caminos que habia que mantener.
+
+La prueba nueva, `tests/test_jaguar_frames.py`, cuenta los fotogramas de un
+solo color en tres sitios -titulo, parado y andando- porque este fallo **no se
+ve en una captura suelta**: sale bien una de cada dieciseis. Esta falsificada:
+con el arreglo quitado da 6,3 y falla; con el puesto da 0 y pasa.
 
 ## 1.68
 
