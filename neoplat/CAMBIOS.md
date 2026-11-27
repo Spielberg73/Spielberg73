@@ -2,8 +2,37 @@
 
 Cada versión del kit, de la más nueva a la más vieja. La versión sube cada vez
 que se cambia algo que se reparte, y va en el nombre de los paquetes
-(`neoplat-kit-1.67.zip`) y en `ngplat --version`: así se sabe qué se está
+(`neoplat-kit-1.68.zip`) y en `ngplat --version`: así se sabe qué se está
 probando sin abrir nada.
+
+## 1.68
+
+**El kit se publica, y para publicarse hace falta un nombre que se lea.** De
+cara afuera pasa a llamarse **68000 Engine**: es lo que dice la portada de los
+dos manuales y lo que dira la pagina de descarga. Por dentro no cambia nada
+—las carpetas, los paquetes y la orden `ngplat` se llaman igual— y la propia
+portada lo dice en una linea, para que quien abra el ZIP no crea que se ha
+bajado otra cosa.
+
+**Y repasando los manuales salieron dos fallos de verdad.**
+
+El indice en ingles decia que el manual son «twelve documents: the front page
+and the ten chapters beside it». Uno mas diez son once, no doce: el numero se
+contradecia con su propia cuenta en la misma frase. El castellano siempre dijo
+once. Ahora los dos dicen lo mismo.
+
+El otro no era un numero, era un silencio: **el manual en ingles no avisaba de
+que el programa habla castellano**. Esta traducido entero, pero el instalador,
+el menu de generos, los rotulos del editor, los avisos del compilador y los
+dialogos de los juegos de ejemplo estan en castellano y solo en castellano.
+Quien lo leyera en ingles se encontraba las pantallas citadas en otro idioma
+sin que nadie se lo hubiera dicho. Ahora lo dice el indice, antes de empezar, y
+explica que no se pierde nada por ello: las claves del `game.yaml`, las ordenes
+y los codigos de error son las mismas palabras en los dos idiomas.
+
+Lo demas del repaso salio limpio, que tambien es noticia: los dos arboles
+tienen las mismas secciones una a una, y las cifras medidas —los ciclos por
+frame, los KB que deja libres un A500— coinciden archivo por archivo.
 
 ## 1.67
 

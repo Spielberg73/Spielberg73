@@ -1,6 +1,6 @@
 # The NeoPlat manual
 
-This is the index. The manual is **twelve documents**: the kit's
+This is the index. The manual is **eleven documents**: the kit's
 [front page](neoplat.md) and the ten chapters beside it. They are meant to be
 read in an order, and this is the order.
 
@@ -8,6 +8,14 @@ read in an order, and this is the order.
 > translation, regenerated when the Spanish changes. Where the two disagree,
 > the Spanish is right. The glossary that keeps this translation consistent is
 > in [GLOSSARY.md](GLOSSARY.md).
+
+> **The kit itself speaks Spanish.** This manual is translated, but the
+> program is not: the installer, the genre menu, the editor's labels, the
+> compiler's warnings and the example games' dialogue are all in Spanish. That
+> is why the screens quoted in these chapters are in Spanish —they are what
+> you will actually see. Nothing is lost by it: the `game.yaml` keys, the
+> commands and the error codes are the same words in both languages, and this
+> manual explains every screen it quotes.
 
 `make manual` leaves both PDFs in `dist/` — `neoplat-manual-es.pdf` and
 `neoplat-manual-en.pdf`. Same text, bound.

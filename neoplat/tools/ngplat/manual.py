@@ -72,25 +72,32 @@ def ruta_del_documento(ruta: str, ingles: str, idioma: str) -> str:
 IDIOMAS: Dict[str, Dict[str, str]] = {
     "es": {
         "lang": "es",
-        "titulo": "NeoPlat",
+        "titulo": "68000 Engine",
         "subtitulo": "Juegos 2D para siete máquinas de 68000, sin programar",
+        "marca": ("Por dentro el kit se llama **NeoPlat**: así se llaman sus "
+                  "carpetas, sus paquetes y la orden `ngplat`, y así aparece "
+                  "en todo el manual."),
         "indice": "Índice",
         "version": "Versión",
-        "pie": "El manual de NeoPlat",
+        "pie": "El manual de 68000 Engine",
         "nota": ("El original de este manual son los Markdown de `docs/`. "
                  "Esto es el mismo texto encuadernado: si los dos no dicen lo "
                  "mismo, manda el Markdown."),
     },
     "en": {
         "lang": "en",
-        "titulo": "NeoPlat",
+        "titulo": "68000 Engine",
         "subtitulo": "2D games for seven 68000 machines, without programming",
+        "marca": ("Inside, the kit is called **NeoPlat**: that is the name of "
+                  "its folders, its packages and the `ngplat` command, and "
+                  "that is the name used throughout this manual."),
         "indice": "Contents",
         "version": "Version",
-        "pie": "The NeoPlat manual",
+        "pie": "The 68000 Engine manual",
         "nota": ("The source of this manual is the Markdown in `docs/`, in "
                  "Spanish. This is a translation: where the two disagree, the "
-                 "Spanish is the original."),
+                 "Spanish is the original. The kit's own messages —the "
+                 "installer, the genre menu, the editor— are in Spanish only."),
     },
 }
 
@@ -429,12 +436,17 @@ def _cabeza(txt: Dict[str, str], version: str) -> str:
 
 def _portada(txt: Dict[str, str], version: str) -> str:
     nota, _ = md_a_html(txt["nota"])
+    # La marca: el kit se publica como «68000 Engine» y por dentro sigue
+    # llamandose NeoPlat. Decirlo en la portada vale una linea y ahorra que
+    # quien abra el ZIP crea que se ha descargado otra cosa.
+    marca, _ = md_a_html(txt.get("marca", ""))
     return ("<section class=\"portada\">"
             "<h1>%s</h1><p class=\"lema\">%s</p>"
             "<p class=\"version\">%s %s</p>"
+            "<div class=\"marca\">%s</div>"
             "<div class=\"nota\">%s</div></section>"
             % (html.escape(txt["titulo"]), html.escape(txt["subtitulo"]),
-               html.escape(txt["version"]), html.escape(version), nota))
+               html.escape(txt["version"]), html.escape(version), marca, nota))
 
 
 def _indice(txt: Dict[str, str], indice: List[Tuple[int, str, str]]) -> str:
@@ -515,7 +527,10 @@ a { color: #1a1a1f; text-decoration: none; }
                  text-align: center; }
 .portada .version { font-family: "DejaVu Sans", sans-serif; font-size: 10pt;
                     color: #8a8a94; margin-top: 2.5em; text-align: center; }
-.portada .nota { margin: 45mm auto 0; max-width: 105mm; font-size: 8.5pt;
+.portada .marca { margin: 30mm auto 0; max-width: 105mm; font-size: 9pt;
+                  color: #4a4a58; text-align: center; }
+.portada .marca p { margin: 0; }
+.portada .nota { margin: 15mm auto 0; max-width: 105mm; font-size: 8.5pt;
                  color: #6a6a78; text-align: left; }
 .portada .nota p { margin: 0; }
 
